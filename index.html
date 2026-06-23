@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>PiMawarirth v2 - بروتوكول الإرث الرقمي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --pi-purple: #4a2c73;
+            --pi-gold: #e5a93b;
+            --bg-dark: #121212;
+            --bg-light: #f5f5f5;
+            --card-bg: #1e1e1e;
+            --card-bg-light: #ffffff;
+            --text-main: #ffffff;
+            --text-main-light: #1a1a1a;
+            --text-muted: #aaaaaa;
+            --text-muted-light: #666666;
+            --danger: #ff4d4d;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --info: #3498db;
+            --shadow: 0 4px 15px rgba(0,0,0,0.3);
+            --shadow-light: 0 2px 10px rgba(0,0,0,0.08);
+            --border-color: #2d2d2d;
+            --border-light: #e0e0e0;
+            --input-bg: #252525;
+            --input-bg-light: #ffffff;
+            --radius: 10px;
+            --transition: 0.25s ease;
+        }
+
+        body.light-mode {
+            --bg-dark: #f0f2f5;
+            --card-bg: var(--card-bg-light);
+            --text-main: var(--text-main-light);
+            --text-muted: var(--text-muted-light);
+            --border-color: var(--border-light);
+            --input-bg: var(--input-bg-light);
+            --shadow: var(--shadow-light);
+        }
+        body.light-mode .balance-card,
+        body.light-mode button,
+        body.light-mode .about-card,
+        body.light-mode .heir-item,
+        body.light-mode .verifier-item,
+        body.light-mode .modal-box,
+        body.light-mode .tab-btn { background: #ffffff; color: #1a1a1a; border-color: #e0e0e0; }
+        body.light-mode button:hover { background: #f0f0f0; }
+        body.light-mode .tab-btn.active { background: var(--pi-purple); color: var(--pi-gold); }
+        body.light-mode .balance-card { background: #ffffff; }
+        body.light-mode input, body.light-mode select { background: #ffffff; color: #1a1a1a; border-color: #d0d0d0; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); padding: 15px; transition: background 0.3s, color 0.3s; min-height: 100vh; }
+
+        .header { background: var(--pi-purple); padding: 20px 15px; text-align: center; border-radius: var(--radius); margin-bottom: 15px; border-bottom: 3px solid var(--pi-gold); position: relative; overflow: hidden; box-shadow: var(--shadow); }
+        .header-actions { position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; }
+        .icon-btn { background: rgba(255,255,255,0.15); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+        .icon-btn:hover { background: rgba(255,255,255,0.3); }
+
+        .logo-container { display: flex; justify-content: center; align-items: center; margin-bottom: 10px; }
+        .app-logo { width: 90px; height: 90px; background: radial-gradient(circle, #25133a 0%, #12071f 100%); border-radius: 50%; padding: 4px; border: 3px solid var(--pi-gold); box-shadow: 0 0 20px rgba(229, 169, 59, 0.5); transition: transform 0.3s ease; }
+        .app-logo:hover { transform: rotate(5deg) scale(1.05); }
+        .version-badge { background: var(--pi-gold); color: #000; font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; font-weight: bold; display: inline-block; margin-right: 5px; }
+
+        .developer-badge { background: rgba(0,0,0,0.3); padding: 8px 15px; border-radius: 20px; font-size: 0.78rem; display: inline-block; margin-top: 8px; }
+
+        .balance-section { background: var(--card-bg); padding: 15px; border-radius: var(--radius); margin-bottom: 15px; border: 1px solid var(--border-color); box-shadow: var(--shadow); transition: background 0.3s; }
+        .balance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .balance-card { background: var(--input-bg); padding: 12px; border-radius: 8px; text-align: center; border-right: 4px solid var(--pi-purple); transition: background 0.3s, box-shadow 0.2s; }
+        .balance-card.vault { border-right-color: var(--pi-gold); }
+        .balance-updated { box-shadow: 0 0 15px rgba(229, 169, 59, 0.5); transform: scale(1.02); }
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        button { background: var(--input-bg); color: var(--text-main); border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; cursor: pointer; font-size: 0.83rem; transition: var(--transition); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        button:hover { background: #303030; transform: translateY(-1px); }
+        .btn-main { background: var(--pi-gold); color: #000; font-weight: bold; border: none; width: 100%; padding: 12px; margin-top: 10px; }
+        .btn-main:hover { background: #cca030; }
+        .btn-sm { padding: 6px 12px; font-size: 0.75rem; }
+
+        .tabs-nav { display: flex; flex-wrap: nowrap; overflow-x: auto; background: var(--card-bg); border-radius: var(--radius); margin-bottom: 15px; border: 1px solid var(--border-color); -webkit-overflow-scrolling: touch; scrollbar-width: none; box-shadow: var(--shadow); }
+        .tabs-nav::-webkit-scrollbar { display: none; }
+        .tab-btn { flex: 0 0 auto; min-width: 64px; padding: 11px 7px; text-align: center; background: none; border: none; border-radius: 0; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; cursor: pointer; transition: var(--transition); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .tab-btn i { font-size: 0.95rem; }
+        .tab-btn.active { background: var(--pi-purple); color: var(--pi-gold); font-weight: bold; }
+
+        .tab-content { display: none; background: var(--card-bg); padding: 15px; border-radius: var(--radius); line-height: 1.6; border: 1px solid var(--border-color); box-shadow: var(--shadow); transition: background 0.3s; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.78rem; margin-bottom: 4px; color: var(--text-muted); }
+        .form-group input, .form-group select { width: 100%; padding: 10px; background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 6px; transition: var(--transition); }
+        .form-group input:focus { border-color: var(--pi-gold); outline: none; }
+
+        .file-input-wrapper { position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .file-input-button { background: var(--pi-purple); color: white; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; border: none; display: inline-flex; align-items: center; gap: 5px; }
+        .file-input-text { color: var(--text-muted); font-size: 0.73rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .pie-chart-container { text-align: center; margin: 15px 0; }
+        .pie-chart-container svg { max-width: 220px; }
+        .pie-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px; font-size: 0.75rem; }
+        .pie-legend span { display: flex; align-items: center; gap: 5px; }
+        .legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+        .progress-container { margin: 15px 0; }
+        .progress-bar-bg { background: #2a2a2a; border-radius: 20px; height: 18px; overflow: hidden; position: relative; }
+        .progress-bar-fill { height: 100%; border-radius: 20px; transition: width 0.5s ease, background 0.5s ease; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: bold; color: #000; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); margin-top: 5px; }
+
+        .circular-indicator { position: relative; width: 130px; height: 130px; margin: 10px auto; }
+        .circular-indicator svg { transform: rotate(-90deg); }
+        .circular-indicator .bg-circle { fill: none; stroke: #2a2a2a; stroke-width: 8; }
+        .circular-indicator .fg-circle { fill: none; stroke: var(--success); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.6s ease, stroke 0.5s ease; }
+        .circular-indicator .center-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+        .center-text .big { font-size: 1.8rem; font-weight: bold; }
+        .center-text .small { font-size: 0.7rem; color: var(--text-muted); }
+
+        .toast-container { position: fixed; top: 15px; right: 15px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .toast { padding: 12px 18px; border-radius: 8px; color: #fff; font-size: 0.82rem; max-width: 320px; box-shadow: 0 8px 20px rgba(0,0,0,0.4); animation: slideInRight 0.4s ease; pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+        .toast.success { background: #1a7a3a; border-left: 4px solid #2ecc71; }
+        .toast.warning { background: #7a5d1a; border-left: 4px solid #f39c12; }
+        .toast.error { background: #7a1a1a; border-left: 4px solid #ff4d4d; }
+        .toast.info { background: #1a3a6a; border-left: 4px solid #3498db; }
+        @keyframes slideInRight { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .heir-item, .verifier-item { background: var(--input-bg); padding: 12px; border-radius: 8px; margin-top: 10px; border: 1px solid var(--border-color); transition: var(--transition); }
+        .heir-header, .verifier-header { display: flex; justify-content: space-between; align-items: center; }
+        .heir-info, .verifier-info { display: flex; align-items: center; gap: 10px; }
+        .heir-avatar-fallback { width: 38px; height: 38px; border-radius: 50%; background: #333; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        .heir-meta-box, .verifier-meta-box { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #444; font-size: 0.73rem; color: var(--text-muted); }
+        .wallet-pubkey { font-family: monospace; color: var(--pi-gold); word-break: break-all; }
+        .btn-delete { background: none; border: none; color: var(--danger); font-size: 0.78rem; cursor: pointer; }
+
+        .about-card { background: var(--input-bg); padding: 14px; border-radius: 8px; margin-bottom: 14px; border-right: 3px solid var(--pi-gold); text-align: justify; transition: background 0.3s; }
+        .about-card h4 { color: var(--pi-gold); font-size: 0.88rem; margin-bottom: 7px; }
+        .about-card p { font-size: 0.78rem; color: var(--text-muted); line-height: 1.7; }
+
+        .footer-status { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.73rem; margin-top: 20px; color: var(--text-muted); }
+        .status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .lang-buttons { display: flex; gap: 8px; justify-content: center; margin: 18px 0; flex-wrap: wrap; }
+        .lang-btn { background: var(--input-bg); border: 2px solid transparent; padding: 9px 16px; border-radius: 8px; color: var(--text-main); font-size: 0.85rem; display: flex; align-items: center; gap: 6px; cursor: pointer; transition: var(--transition); }
+        .lang-btn i { font-size: 1.1rem; }
+        .lang-btn.active-lang { border-color: var(--pi-gold); background: #2a2a2a; color: var(--pi-gold); }
+        .lang-btn:hover { border-color: var(--pi-gold); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 1000; visibility: hidden; opacity: 0; transition: 0.2s ease; }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .modal-box { background: var(--card-bg); border: 1px solid var(--pi-gold); border-radius: 12px; padding: 20px; width: 90%; max-width: 360px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+        .modal-box p { margin: 14px 0; font-size: 0.9rem; line-height: 1.5; color: var(--text-main); }
+        .modal-box input { width: 100%; padding: 10px; background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 6px; margin: 10px 0; text-align: center; }
+        .modal-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .modal-buttons button { min-width: 80px; }
+        .btn-primary-modal { background: var(--pi-gold); color: #000; font-weight: bold; border: none; }
+        .btn-secondary-modal { background: #3d3d3d; border: 1px solid #555; color: #fff; }
+
+        .section-title { color: var(--pi-gold); font-size: 0.9rem; margin-bottom: 8px; }
+        .audit-log { max-height: 180px; overflow-y: auto; background: #111; padding: 10px; border-radius: 6px; font-family: monospace; font-size: 0.7rem; color: #aaa; }
+        .audit-log div { padding: 3px 0; border-bottom: 1px dotted #333; }
+
+        @media (max-width: 400px) {
+            .balance-grid { grid-template-columns: 1fr; }
+            .btn-grid { grid-template-columns: 1fr; }
+            .circular-indicator { width: 110px; height: 110px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="modal-overlay" id="customModal">
+        <div class="modal-box">
+            <p id="modalMessage"></p>
+            <input type="text" id="modalInput" style="display:none;" placeholder="">
+            <div class="modal-buttons" id="modalButtons"></div>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="header-actions">
+            <button class="icon-btn" onclick="toggleTheme()" title="تغيير المظهر"><i class="fa-solid fa-moon"></i></button>
+        </div>
+        <div class="logo-container">
+            <svg class="app-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="48" fill="#1b122c"/>
+                <path d="M50,85 L50,55 M50,55 L30,40 M50,55 L70,40 M50,50 L35,28 M50,50 L65,28" stroke="#e5a93b" stroke-width="2" stroke-linecap="round"/>
+                <path d="M50,12 C56,22 56,32 50,38 C44,32 44,22 50,12 Z" fill="#ff4d4d" opacity="0.95"/>
+                <path d="M88,50 C78,56 68,56 62,50 C68,44 78,44 88,50 Z" fill="#2ecc71" opacity="0.95"/>
+                <path d="M12,50 C22,56 32,56 38,50 C32,44 22,44 12,50 Z" fill="#e5a93b" opacity="0.95"/>
+                <circle cx="50" cy="50" r="14" fill="#25133a" stroke="#e5a93b" stroke-width="2"/>
+                <text x="50" y="56" font-family="'Segoe UI', Arial, sans-serif" font-size="19" font-weight="bold" fill="#ffffff" text-anchor="middle">π</text>
+                <path d="M20,75 L25,75 L28,68 L32,82 L35,75 L45,75" fill="none" stroke="#ff4d4d" stroke-width="1.5"/>
+                <path d="M55,75 L65,75 L68,68 L72,82 L75,75 L80,75" fill="none" stroke="#2ecc71" stroke-width="1.5"/>
+            </svg>
+        </div>
+        <h2>PiMawarirth <span class="version-badge">v2</span></h2>
+        <p style="font-size:0.83rem; color:var(--text-muted)" data-i18n="header_subtitle">بروتوكول الميراث الرقمي الآمن</p>
+        <div class="developer-badge"><i class="fa-solid fa-code-branch" style="color:var(--pi-gold)"></i> <span data-i18n="developer_label">المطور الرئيسي:</span> <strong>Fuad207</strong></div>
+    </div>
+
+    <div class="balance-section">
+        <h3 class="section-title"><i class="fa-solid fa-wallet"></i> <span data-i18n="balance_section_title">نظام الحساب المزدوج</span></h3>
+        <div class="balance-grid">
+            <div class="balance-card" id="personalBalanceCard"><p style="font-size:0.73rem; color:var(--text-muted)" data-i18n="personal_balance_label">رصيد المحفظة الشخصية</p><h2 id="primaryBalanceDisplay">0.00 Pi</h2></div>
+            <div class="balance-card vault" id="vaultBalanceCard"><p style="font-size:0.73rem; color:var(--text-muted)" data-i18n="vault_balance_label">رصيد العهدة</p><h2 style="color:var(--pi-gold);" id="vaultBalanceDisplay">0.00 Pi</h2></div>
+        </div>
+        <div class="btn-grid">
+            <button onclick="openDepositModal()"><i class="fa-solid fa-arrow-down-up-lock"></i> <span data-i18n="deposit_button">تمويل الخزنة</span></button>
+            <button onclick="triggerRefund()"><i class="fa-solid fa-arrow-rotate-left"></i> <span data-i18n="refund_button">استعادة (0.50 Pi)</span></button>
+        </div>
+    </div>
+
+    <div class="balance-section" style="text-align: center;">
+        <h3 class="section-title"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="life_indicator_title">مؤشر الحياة الرقمي</span></h3>
+        <p style="font-size:0.73rem; color:var(--text-muted); margin:5px 0;" data-i18n="life_indicator_desc">جدد المؤشر دورياً (مجاني)</p>
+        <div class="circular-indicator" id="circularIndicator">
+            <svg width="130" height="130" viewBox="0 0 130 130">
+                <circle class="bg-circle" cx="65" cy="65" r="56"/>
+                <circle class="fg-circle" id="fgCircle" cx="65" cy="65" r="56" stroke-dasharray="351.86" stroke-dashoffset="0"/>
+            </svg>
+            <div class="center-text">
+                <div class="big" id="countdownDays">180</div>
+                <div class="small" data-i18n="days_remaining" id="daysLabel">يوم متبقي</div>
+            </div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:100%; background:var(--success);">100%</div></div>
+            <div class="progress-label"><span id="progressStart">0</span><span id="progressEnd">180</span></div>
+        </div>
+        <button class="btn-main" onclick="renewLifeIndicator()"><i class="fa-solid fa-arrows-rotate"></i> <span data-i18n="renew_button">تجديد المؤشر (مجاناً)</span></button>
+    </div>
+
+    <!-- التبويبات بالترتيب المنطقي الجديد -->
+    <div class="tabs-nav">
+        <button class="tab-btn active" id="btn-tab1" onclick="switchTab('tab1')"><i class="fa-solid fa-users"></i> <span data-i18n="tab1_title">الورثة</span></button>
+        <button class="tab-btn" id="btn-tab2" onclick="switchTab('tab2')"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="tab2_title">الضامنين</span></button>
+        <button class="tab-btn" id="btn-tab7" onclick="switchTab('tab7')"><i class="fa-solid fa-hand-holding-heart"></i> <span data-i18n="tab7_title">تبرعات</span></button>
+        <button class="tab-btn" id="btn-tab3" onclick="switchTab('tab3')"><i class="fa-solid fa-chart-pie"></i> <span data-i18n="tab3_title">اقتصاد</span></button>
+        <button class="tab-btn" id="btn-tab8" onclick="switchTab('tab8')"><i class="fa-solid fa-envelope"></i> <span data-i18n="tab8_title">مراسلة</span></button>
+        <button class="tab-btn" id="btn-tab4" onclick="switchTab('tab4')"><i class="fa-solid fa-circle-info"></i> <span data-i18n="tab4_title">حول</span></button>
+        <button class="tab-btn" id="btn-tab5" onclick="switchTab('tab5')"><i class="fa-solid fa-language"></i> <span data-i18n="tab5_title">لغة</span></button>
+        <button class="tab-btn" id="btn-tab6" onclick="switchTab('tab6')"><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="tab6_title">سجل</span></button>
+    </div>
+
+    <!-- تبويب 1: الورثة -->
+    <div id="tab1" class="tab-content active">
+        <form id="heirForm" onsubmit="addHeir(event)">
+            <div class="form-group"><label data-i18n="heir_name_label">اسم الوريث</label><input type="text" id="heirName" required></div>
+            <div class="form-group"><label data-i18n="heir_wallet_label">عنوان المحفظة</label><input type="text" id="heirWallet" placeholder="G..."></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="form-group"><label data-i18n="heir_age_label">العمر</label><input type="number" id="heirAge" required></div>
+                <div class="form-group"><label data-i18n="heir_percent_label">الحصة (%)</label><input type="number" id="heirPercent" required></div>
+            </div>
+            <div class="form-group"><label data-i18n="heir_id_label">رقم الهوية</label><input type="text" id="heirId" required></div>
+            <div class="form-group"><label data-i18n="heir_phone_label">رقم الهاتف</label><input type="tel" id="heirPhone" required></div>
+            <div class="form-group"><label data-i18n="heir_email_label">البريد الإلكتروني</label><input type="email" id="heirEmail"></div>
+            <div class="form-group"><label data-i18n="heir_location_label">مكان الإقامة</label><input type="text" id="heirLocation"></div>
+            <div class="form-group">
+                <label data-i18n="heir_photo_label">صورة الهوية</label>
+                <div class="file-input-wrapper">
+                    <label for="heirPhotoInput" class="file-input-button"><i class="fa-solid fa-upload"></i> <span data-i18n="browse_button">تصفح</span></label>
+                    <span class="file-input-text" id="heirPhotoText" data-i18n="no_file_selected">لم يتم اختيار ملف</span>
+                    <input type="file" id="heirPhotoInput" accept="image/*" style="display:none;" onchange="updateFileName(this,'heirPhotoText')">
+                </div>
+            </div>
+            <button type="submit" style="background:var(--pi-purple);width:100%;font-weight:bold;color:white;padding:12px;"><span data-i18n="add_heir_button">إنشاء وثيقة التوريث</span></button>
+        </form>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn-sm" onclick="exportHeirs()"><i class="fa-solid fa-file-export"></i> <span data-i18n="export_btn">تصدير</span></button>
+            <button class="btn-sm" onclick="document.getElementById('importFileInput').click()"><i class="fa-solid fa-file-import"></i> <span data-i18n="import_btn">استيراد</span></button>
+            <input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="importHeirs(event)">
+        </div>
+        <div id="heirsList"></div>
+        <div class="pie-chart-container" id="pieChartContainer" style="display:none;">
+            <h4 style="color:var(--pi-gold);margin-bottom:8px;"><span data-i18n="pie_chart_title">توزيع الحصص</span></h4>
+            <svg id="pieChartSvg" width="220" height="220" viewBox="0 0 220 220"></svg>
+            <div class="pie-legend" id="pieLegend"></div>
+        </div>
+    </div>
+
+    <!-- تبويب 2: الضامنين -->
+    <div id="tab2" class="tab-content">
+        <form id="verifierForm" onsubmit="addVerifier(event)">
+            <div class="form-group"><label data-i18n="verifier_name_label">اسم الضامن</label><input type="text" id="verifierName" required></div>
+            <div class="form-group"><label data-i18n="verifier_wallet_label">محفظة الضامن</label><input type="text" id="verifierWallet" placeholder="G..." required></div>
+            <div class="form-group"><label data-i18n="verifier_phone_label">هاتف الضامن</label><input type="tel" id="verifierPhone" required></div>
+            <button type="submit" style="background:var(--pi-purple);width:100%;font-weight:bold;color:white;padding:12px;"><span data-i18n="add_verifier_button">اعتماد الضامن</span></button>
+        </form>
+        <div id="verifiersList"></div>
+    </div>
+
+    <!-- تبويب 7: التبرعات (جديد) -->
+    <div id="tab7" class="tab-content">
+        <h3 class="section-title"><i class="fa-solid fa-hand-holding-heart"></i> <span data-i18n="donation_header">دعم التطبيق</span></h3>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;" data-i18n="donation_desc">تبرعك يساعد في استمرارية التطوير وتشجيع المطور.</p>
+        <div class="form-group">
+            <label data-i18n="donation_source_label">مصدر التبرع</label>
+            <select id="donationSource">
+                <option value="personal" data-i18n="donation_personal_option">المحفظة الشخصية</option>
+                <option value="vault" data-i18n="donation_vault_option">رصيد العهدة</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label data-i18n="donation_amount_label">الكمية (Pi)</label>
+            <input type="number" id="donationAmount" min="0.01" step="0.01" required>
+        </div>
+        <button class="btn-main" onclick="handleDonation()"><i class="fa-solid fa-paper-plane"></i> <span data-i18n="donate_button">إرسال التبرع</span></button>
+        <div style="margin-top:15px; background:var(--input-bg); padding:10px; border-radius:8px;">
+            <span data-i18n="donation_total_label">إجمالي التبرعات المستلمة:</span> <strong id="totalDonations">0.00 Pi</strong>
+        </div>
+    </div>
+
+    <!-- تبويب 3: الاقتصاد -->
+    <div id="tab3" class="tab-content">
+        <h4 class="section-title"><i class="fa-solid fa-gavel"></i> <span data-i18n="simulation_title">لوحة المحاكاة</span></h4>
+        <div class="about-card">
+            <h4 data-i18n="sandbox_title">محاكاة Sandbox</h4>
+            <p data-i18n="sandbox_desc">بيئة لاختبار العقود الذكية:</p>
+            <button onclick="simulateStatus('SUCCESS')" style="border-right:4px solid var(--success);width:100%;margin:4px 0;"><span data-i18n="sim_success_button">🚀 تسليم ناجح</span></button>
+            <button onclick="simulateStatus('REJECTED')" style="border-right:4px solid var(--danger);width:100%;margin:4px 0;"><span data-i18n="sim_rejected_button">❌ رفض</span></button>
+            <button onclick="simulateStatus('UNREACHABLE')" style="border-right:4px solid var(--info);width:100%;margin:4px 0;"><span data-i18n="sim_unreachable_button">⚠️ تعذر الوصول</span></button>
+        </div>
+    </div>
+
+    <!-- تبويب 8: المراسلة (جديد) -->
+    <div id="tab8" class="tab-content">
+        <h3 class="section-title"><i class="fa-solid fa-envelope"></i> <span data-i18n="contact_header">مراسلة المطور</span></h3>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px;" data-i18n="contact_desc">أرسل شكواك أو اقتراحك مباشرةً لمالك التطبيق.</p>
+        <div class="form-group">
+            <label data-i18n="contact_name_label">اسمك (اختياري)</label>
+            <input type="text" id="contactName">
+        </div>
+        <div class="form-group">
+            <label data-i18n="contact_subject_label">الموضوع</label>
+            <input type="text" id="contactSubject" required>
+        </div>
+        <div class="form-group">
+            <label data-i18n="contact_message_label">الرسالة</label>
+            <textarea id="contactMessage" rows="4" style="width:100%; padding:10px; background:var(--input-bg); border:1px solid var(--border-color); color:var(--text-main); border-radius:6px;" required></textarea>
+        </div>
+        <button class="btn-main" onclick="sendContactMessage()"><i class="fa-solid fa-paper-plane"></i> <span data-i18n="send_button">إرسال</span></button>
+    </div>
+
+    <!-- تبويب 4: حول التطبيق -->
+    <div id="tab4" class="tab-content">
+        <h3 style="color:var(--pi-gold);margin-bottom:14px;"><i class="fa-solid fa-book-open"></i> <span data-i18n="about_header">الدليل التعريفي</span></h3>
+        <div class="about-card"><h4 data-i18n="about_what_title">ما هو PiMawarirth؟</h4><p data-i18n="about_what_desc">هو أول بروتوكول ذكي لامركزي مستضاف بالكامل داخل بيئة متصفح شبكة باي (Pi Browser). يهدف لحماية الثروات والأصول الرقمية المشفرة للرواد من الضياع في حالات الوفاة أو القوة القاهرة عبر نقلها بآلية حوكمة برمجية مشفرة وشفافة إلى المستفيدين الشرعيين دون أي تدخل وسيط بشري.</p></div>
+        <div class="about-card"><h4 data-i18n="about_dual_title">نظام الحساب المزدوج</h4><p data-i18n="about_dual_desc">يفصل التطبيق برمجياً بين رصيدك الجاري في محفظتك الشخصية وبين "رصيد العهدة" المحجوز طوعاً، لضمان استمرارية استخدامك اليومي لعملاتك وحماية حصة المواريث المشفرة داخل البروتوكول.</p></div>
+        <div class="about-card"><h4 data-i18n="about_indicator_title">مؤشر الحياة وحوكمة الرسوم</h4><p data-i18n="about_indicator_desc">يعتمد العقد الذكي على عداد أمان تنازلي مدته 180 يوماً. يتطلب فقط ضغطة زر واحدة ومجانية بالكامل لإعادة ضبط المؤشر وإثبات نشاط الرائد. وتخضع البنية لرسوم تشغيلية رمزية (1 Pi للتسجيل، 1 Pi سنوي للصيانة، و0.5 Pi للإلغاء الطوعي لضمان حماية واستدامة العقد اللامركزي لـ Fuad207).</p></div>
+    </div>
+
+    <!-- تبويب 5: اللغة -->
+    <div id="tab5" class="tab-content">
+        <h3 style="color:var(--pi-gold);text-align:center;"><i class="fa-solid fa-language"></i> <span data-i18n="language_tab_header">اختر اللغة</span></h3>
+        <div class="lang-buttons">
+            <button class="lang-btn active-lang" onclick="changeLanguage('ar')">🇸🇦 العربية</button>
+            <button class="lang-btn" onclick="changeLanguage('en')">🇺🇸 English</button>
+            <button class="lang-btn" onclick="changeLanguage('fr')">🇫🇷 Français</button>
+            <button class="lang-btn" onclick="changeLanguage('zh')">🇨🇳 中文</button>
+        </div>
+        <p style="text-align:center;color:var(--text-muted);" data-i18n="language_note">سيتم حفظ الاختيار تلقائياً.</p>
+    </div>
+
+    <!-- تبويب 6: سجل التدقيق -->
+    <div id="tab6" class="tab-content">
+        <h3 style="color:var(--pi-gold);margin-bottom:12px;"><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="audit_log_title">سجل التدقيق</span></h3>
+        <div class="audit-log" id="auditLog"><div data-i18n="audit_empty">لا توجد عمليات مسجلة بعد.</div></div>
+        <button class="btn-sm" style="margin-top:10px;" onclick="clearAuditLog()"><i class="fa-solid fa-trash"></i> <span data-i18n="clear_audit">مسح السجل</span></button>
+    </div>
+
+    <div class="footer-status"><span class="status-dot"></span> <span data-i18n="footer_status">متصل بـ Pi Mainnet (2026)</span></div>
+
+    <script>
+        // ==================== قاموس الترجمة الشامل ====================
+        const i18n = {
+            ar: {
+                header_subtitle:"بروتوكول الميراث الرقمي الآمن لشبكة باي (لامركزي بالكامل)",
+                developer_label:"صاحب الفكرة والمطور الرئيسي:",
+                balance_section_title:"نظام الحساب المزدوج المعتمد",
+                personal_balance_label:"رصيد المحفظة الشخصية",
+                vault_balance_label:"رصيد العهدة (الخزنة الفرعية)",
+                deposit_button:"تمويل الخزنة",
+                refund_button:"استعادة الرصيد (0.50 Pi)",
+                life_indicator_title:"مؤشر الحياة الرقمي للرائد",
+                life_indicator_desc:"جدد المؤشر دورياً لإثبات نشاطك (مجاني)",
+                renew_button:"تجديد مؤشر الحياة (مجاناً)",
+                tab1_title:"الورثة", tab2_title:"الضامنين", tab3_title:"اقتصاد", tab4_title:"حول", tab5_title:"لغة", tab6_title:"سجل",
+                tab7_title:"تبرعات", tab8_title:"مراسلة",
+                language_tab_header:"اختر لغة التطبيق", language_note:"سيتم حفظ الاختيار تلقائياً.",
+                days_remaining:"يوم متبقي",
+                export_btn:"تصدير", import_btn:"استيراد",
+                pie_chart_title:"توزيع الحصص",
+                audit_log_title:"سجل التدقيق", audit_empty:"لا توجد عمليات مسجلة بعد.", clear_audit:"مسح السجل",
+                heir_name_label:"اسم الوريث:", heir_wallet_label:"عنوان Pi:", heir_age_label:"العمر:", heir_percent_label:"الحصة (%):",
+                heir_id_label:"الهوية:", heir_phone_label:"الهاتف:", heir_email_label:"البريد:", heir_location_label:"المكان:",
+                heir_photo_label:"صورة الهوية:", add_heir_button:"إنشاء وثيقة (1 Pi)", browse_button:"تصفح",
+                verifier_name_label:"اسم الضامن:", verifier_wallet_label:"محفظة الضامن:", verifier_phone_label:"هاتف الضامن:",
+                add_verifier_button:"اعتماد الضامن",
+                donation_header:"تبرع لدعم التطبيق",
+                donation_desc:"يمكنك المساهمة من محفظتك الشخصية أو من رصيد العهدة لتشجيع المطور.",
+                donation_source_label:"مصدر التبرع",
+                donation_personal_option:"المحفظة الشخصية",
+                donation_vault_option:"رصيد العهدة",
+                donation_amount_label:"الكمية (Pi)",
+                donate_button:"إرسال التبرع",
+                donation_total_label:"إجمالي التبرعات:",
+                contact_header:"مراسلة المطور",
+                contact_desc:"أرسل شكواك أو اقتراحك وسيتم إيصالها مباشرة.",
+                contact_name_label:"اسمك (اختياري)",
+                contact_subject_label:"الموضوع",
+                contact_message_label:"الرسالة",
+                send_button:"إرسال",
+                simulation_title:"لوحة محاكاة الرسوم", sandbox_title:"محاكاة Sandbox",
+                sandbox_desc:"بيئة لاختبار العقود الذكية:",
+                sim_success_button:"🚀 محاكاة تسليم ناجح", sim_rejected_button:"❌ محاكاة رفض", sim_unreachable_button:"⚠️ محاكاة تعذر",
+                about_header:"الدليل التعريفي والتقني",
+                about_what_title:"ما هو PiMawarirth؟", about_what_desc:"هو أول بروتوكول ذكي لامركزي مستضاف بالكامل داخل بيئة متصفح شبكة باي (Pi Browser). يهدف لحماية الثروات والأصول الرقمية المشفرة للرواد من الضياع في حالات الوفاة أو القوة القاهرة عبر نقلها بآلية حوكمة برمجية مشفرة وشفافة إلى المستفيدين الشرعيين دون أي تدخل وسيط بشري.",
+                about_dual_title:"نظام الحساب المزدوج", about_dual_desc:"يفصل التطبيق برمجياً بين رصيدك الجاري في محفظتك الشخصية وبين \"رصيد العهدة\" المحجوز طوعاً، لضمان استمرارية استخدامك اليومي لعملاتك وحماية حصة المواريث المشفرة داخل البروتوكول.",
+                about_indicator_title:"مؤشر الحياة وحوكمة الرسوم", about_indicator_desc:"يعتمد العقد الذكي على عداد أمان تنازلي مدته 180 يوماً. يتطلب فقط ضغطة زر واحدة ومجانية بالكامل لإعادة ضبط المؤشر وإثبات نشاط الرائد. وتخضع البنية لرسوم تشغيلية رمزية (1 Pi للتسجيل، 1 Pi سنوي للصيانة، و0.5 Pi للإلغاء الطوعي لضمان حماية واستدامة العقد اللامركزي لـ Fuad207).",
+                footer_status:"متصل بـ Pi Mainnet (تحديث 2026)",
+                alert_renew:"تم إثبات النشاط بنجاح! تم إعادة ضبط المؤشر إلى 180 يوماً (0 Pi).",
+                confirm_refund:"هل أنت متأكد من إلغاء وثيقة الميراث؟ سيتم خصم 0.5 Pi.",
+                alert_refund_success:"تمت العملية. تم تحويل الرصيد إلى محفظتك.",
+                insufficient_balance:"رصيد غير كافٍ", invalid_input:"قيمة غير صالحة أو رصيد غير كافٍ",
+                confirm_sim_success:"تأكيد المحاكاة: تسليم العهدة؟ 1% رسوم و99% للورثة.",
+                confirm_sim_rejected:"تأكيد المحاكاة: رفض؟ 2.5 Pi رسوم وتوجيه للحرق.",
+                confirm_sim_unreachable:"تأكيد المحاكاة: تعذر الوصول؟ 5% رسوم والباقي للحرق.",
+                alert_heir_added:"تم تسجيل الوريث وخصم 1 Pi.",
+                alert_verifier_added:"تم اعتماد الضامن في العقد الذكي.",
+                prompt_deposit:"أدخل كمية Pi للتحويل إلى العهدة:",
+                alert_deposit_success:"تم حجز {amount} Pi في العهدة الذكية.",
+                donation_success:"تم إرسال تبرعك بنجاح! شكراً لدعمك.",
+                contact_success:"تم إرسال رسالتك بنجاح. سنتواصل معك قريباً.",
+                modal_ok:"موافق", modal_cancel:"إلغاء", modal_confirm:"تأكيد", modal_prompt_placeholder:"أدخل القيمة...",
+                list_name:"الاسم", list_wallet:"المحفظة", list_age:"العمر", list_share:"الحصة", list_id:"الهوية",
+                list_phone:"الهاتف", list_email:"البريد", list_location:"المكان", delete_btn:"حذف",
+                no_file_selected:"لم يتم اختيار ملف",
+                toast_exported:"تم تصدير بيانات الورثة بنجاح",
+                toast_imported:"تم استيراد {count} وريث بنجاح",
+                toast_import_error:"فشل استيراد الملف. تأكد من الصيغة.",
+                toast_theme:"تم تغيير المظهر",
+                toast_renewed:"تم تجديد مؤشر الحياة",
+                toast_deposit:"تم إيداع {amount} Pi في العهدة",
+                toast_refund:"تم استرداد الرصيد بنجاح",
+            },
+            en: {
+                header_subtitle:"Secure Digital Inheritance Protocol for Pi Network",
+                developer_label:"Idea & Lead Developer:",
+                balance_section_title:"Approved Dual Account System",
+                personal_balance_label:"Personal Wallet Balance", vault_balance_label:"Vault Balance",
+                deposit_button:"Fund Vault", refund_button:"Refund (0.50 Pi)",
+                life_indicator_title:"Digital Life Indicator", life_indicator_desc:"Renew periodically to prove activity (Free)",
+                renew_button:"Renew Life Indicator (Free)",
+                tab1_title:"Heirs", tab2_title:"Verifiers", tab3_title:"Economics", tab4_title:"About", tab5_title:"Language", tab6_title:"Log",
+                tab7_title:"Donate", tab8_title:"Contact",
+                language_tab_header:"Choose Language", language_note:"Your choice will be saved automatically.",
+                days_remaining:"days remaining",
+                export_btn:"Export", import_btn:"Import",
+                pie_chart_title:"Share Distribution",
+                audit_log_title:"Audit Log", audit_empty:"No operations recorded yet.", clear_audit:"Clear Log",
+                heir_name_label:"Full Name:", heir_wallet_label:"Pi Wallet:", heir_age_label:"Age:", heir_percent_label:"Share (%):",
+                heir_id_label:"ID/Passport:", heir_phone_label:"Phone:", heir_email_label:"Email:", heir_location_label:"Location:",
+                heir_photo_label:"Photo:", add_heir_button:"Create Deed (1 Pi)", browse_button:"Browse",
+                verifier_name_label:"Verifier Name:", verifier_wallet_label:"Verifier Wallet:", verifier_phone_label:"Phone:",
+                add_verifier_button:"Appoint Verifier",
+                donation_header:"Support the App",
+                donation_desc:"You can contribute from your personal wallet or vault balance to encourage the developer.",
+                donation_source_label:"Donation source",
+                donation_personal_option:"Personal Wallet",
+                donation_vault_option:"Vault Balance",
+                donation_amount_label:"Amount (Pi)",
+                donate_button:"Send Donation",
+                donation_total_label:"Total donations received:",
+                contact_header:"Contact Developer",
+                contact_desc:"Send your complaint or suggestion directly.",
+                contact_name_label:"Your Name (optional)",
+                contact_subject_label:"Subject",
+                contact_message_label:"Message",
+                send_button:"Send",
+                simulation_title:"Fee Simulation Panel", sandbox_title:"Sandbox Simulation",
+                sandbox_desc:"Test smart contract financial behavior:",
+                sim_success_button:"🚀 Simulate Success", sim_rejected_button:"❌ Simulate Rejection", sim_unreachable_button:"⚠️ Simulate Unreachable",
+                about_header:"PiMawarirth Protocol Guide",
+                about_what_title:"What is PiMawarirth?", about_what_desc:"It is the first decentralized smart protocol hosted entirely within the Pi Browser environment. It aims to protect pioneers' digital crypto assets from loss in cases of death or force majeure by transferring them through an encrypted, transparent programmable governance mechanism to legitimate beneficiaries without any human intermediary.",
+                about_dual_title:"Dual Account System", about_dual_desc:"The app programmatically separates your current personal wallet balance from the voluntarily reserved \"Vault Balance\", ensuring your daily Pi usage continues while protecting the inheritance portion inside the protocol.",
+                about_indicator_title:"Life Indicator & Fees", about_indicator_desc:"The smart contract relies on a descending safety counter of 180 days. It only requires a single, completely free button press to reset the indicator and prove pioneer activity. The structure incurs nominal operational fees (1 Pi registration, 1 Pi annual maintenance, 0.5 Pi voluntary cancellation).",
+                footer_status:"Connected to Pi Mainnet (2026 Update)",
+                alert_renew:"Activity confirmed! Life indicator reset to 180 days.",
+                confirm_refund:"Cancel inheritance deed? 0.5 Pi fee will be deducted.",
+                alert_refund_success:"Operation successful. Balance returned.",
+                insufficient_balance:"Insufficient balance", invalid_input:"Invalid value or insufficient balance",
+                confirm_sim_success:"Confirm simulation: 1% dev fee, 99% to heirs.",
+                confirm_sim_rejected:"Confirm simulation: 2.5 Pi fee, remainder burned.",
+                confirm_sim_unreachable:"Confirm simulation: 5% fee, remainder burned.",
+                alert_heir_added:"Heir registered. 1 Pi fee deducted.",
+                alert_verifier_added:"Verifier appointed in smart contract.",
+                prompt_deposit:"Enter Pi amount to transfer to vault:",
+                alert_deposit_success:"{amount} Pi locked in vault.",
+                donation_success:"Donation sent successfully! Thank you for your support.",
+                contact_success:"Your message has been sent. We will get back to you soon.",
+                modal_ok:"OK", modal_cancel:"Cancel", modal_confirm:"Confirm", modal_prompt_placeholder:"Enter value...",
+                list_name:"Name", list_wallet:"Wallet", list_age:"Age", list_share:"Share", list_id:"ID",
+                list_phone:"Phone", list_email:"Email", list_location:"Location", delete_btn:"Delete",
+                no_file_selected:"No file chosen",
+                toast_exported:"Heir data exported successfully",
+                toast_imported:"{count} heir(s) imported successfully",
+                toast_import_error:"File import failed. Check format.",
+                toast_theme:"Theme changed",
+                toast_renewed:"Life indicator renewed",
+                toast_deposit:"{amount} Pi deposited to vault",
+                toast_refund:"Balance refunded successfully",
+            },
+            fr: {
+                header_subtitle:"Protocole d'héritage numérique sécurisé pour Pi Network",
+                developer_label:"Concepteur & Développeur :",
+                balance_section_title:"Système de double compte",
+                personal_balance_label:"Solde du portefeuille", vault_balance_label:"Solde du coffre",
+                deposit_button:"Alimenter le coffre", refund_button:"Récupérer (0.50 Pi)",
+                life_indicator_title:"Indicateur de vie", life_indicator_desc:"Renouvelez pour prouver l'activité (Gratuit)",
+                renew_button:"Renouveler (Gratuit)",
+                tab1_title:"Héritiers", tab2_title:"Vérificateurs", tab3_title:"Économie", tab4_title:"À propos", tab5_title:"Langue", tab6_title:"Journal",
+                tab7_title:"Dons", tab8_title:"Contact",
+                language_tab_header:"Choisir la langue", language_note:"Votre choix sera enregistré.",
+                days_remaining:"jours restants",
+                export_btn:"Exporter", import_btn:"Importer",
+                pie_chart_title:"Répartition des parts",
+                audit_log_title:"Journal d'audit", audit_empty:"Aucune opération enregistrée.", clear_audit:"Effacer",
+                heir_name_label:"Nom :", heir_wallet_label:"Portefeuille :", heir_age_label:"Âge :", heir_percent_label:"Part (%) :",
+                heir_id_label:"ID/Passeport :", heir_phone_label:"Téléphone :", heir_email_label:"Email :", heir_location_label:"Lieu :",
+                heir_photo_label:"Photo :", add_heir_button:"Créer acte (1 Pi)", browse_button:"Parcourir",
+                verifier_name_label:"Nom :", verifier_wallet_label:"Portefeuille :", verifier_phone_label:"Téléphone :",
+                add_verifier_button:"Nommer vérificateur",
+                donation_header:"Soutenir l'application",
+                donation_desc:"Contribuez depuis votre portefeuille personnel ou le coffre pour encourager le développeur.",
+                donation_source_label:"Source du don",
+                donation_personal_option:"Portefeuille personnel",
+                donation_vault_option:"Solde du coffre",
+                donation_amount_label:"Montant (Pi)",
+                donate_button:"Envoyer le don",
+                donation_total_label:"Total des dons reçus :",
+                contact_header:"Contacter le développeur",
+                contact_desc:"Envoyez votre plainte ou suggestion.",
+                contact_name_label:"Votre nom (facultatif)",
+                contact_subject_label:"Sujet",
+                contact_message_label:"Message",
+                send_button:"Envoyer",
+                simulation_title:"Simulation des frais", sandbox_title:"Bac à sable",
+                sandbox_desc:"Tester les smart contracts :",
+                sim_success_button:"🚀 Simuler succès", sim_rejected_button:"❌ Simuler refus", sim_unreachable_button:"⚠️ Simuler injoignables",
+                about_header:"Guide technique",
+                about_what_title:"Qu'est-ce que PiMawarirth ?", about_what_desc:"C'est le premier protocole intelligent décentralisé entièrement hébergé dans l'environnement du navigateur Pi. Il vise à protéger les actifs numériques cryptés des pionniers contre la perte en cas de décès ou de force majeure, en les transférant via un mécanisme de gouvernance programmable chiffré et transparent aux bénéficiaires légitimes, sans aucun intermédiaire humain.",
+                about_dual_title:"Système de double compte", about_dual_desc:"L'application sépare programmatiquement le solde courant de votre portefeuille personnel du \"solde du coffre\" réservé volontairement, garantissant la continuité de votre utilisation quotidienne des Pi tout en protégeant la part d'héritage au sein du protocole.",
+                about_indicator_title:"Indicateur de vie et frais", about_indicator_desc:"Le smart contract repose sur un compteur de sécurité décroissant de 180 jours. Il suffit d'une simple pression gratuite sur un bouton pour réinitialiser l'indicateur et prouver l'activité du pionnier. La structure applique des frais opérationnels minimes.",
+                footer_status:"Connecté au Smart Contract Pi (2026)",
+                alert_renew:"Activité confirmée ! Indicateur réinitialisé à 180 jours.",
+                confirm_refund:"Annuler l'acte ? 0.5 Pi de frais seront déduits.",
+                alert_refund_success:"Opération réussie. Solde retourné.",
+                insufficient_balance:"Solde insuffisant", invalid_input:"Valeur invalide",
+                confirm_sim_success:"Confirmer simulation succès : 1% frais, 99% héritiers.",
+                confirm_sim_rejected:"Confirmer simulation refus : 2.5 Pi frais, brûlé.",
+                confirm_sim_unreachable:"Confirmer simulation injoignables : 5% frais, brûlé.",
+                alert_heir_added:"Héritier enregistré. 1 Pi déduit.",
+                alert_verifier_added:"Vérificateur nommé.",
+                prompt_deposit:"Entrez le montant Pi à transférer :",
+                alert_deposit_success:"{amount} Pi verrouillés dans le coffre.",
+                donation_success:"Don envoyé avec succès ! Merci pour votre soutien.",
+                contact_success:"Votre message a été envoyé. Nous vous répondrons bientôt.",
+                modal_ok:"OK", modal_cancel:"Annuler", modal_confirm:"Confirmer", modal_prompt_placeholder:"Entrez la valeur...",
+                list_name:"Nom", list_wallet:"Portefeuille", list_age:"Âge", list_share:"Part", list_id:"ID",
+                list_phone:"Téléphone", list_email:"Email", list_location:"Lieu", delete_btn:"Supprimer",
+                no_file_selected:"Aucun fichier choisi",
+                toast_exported:"Données exportées avec succès",
+                toast_imported:"{count} héritier(s) importé(s)",
+                toast_import_error:"Échec de l'importation. Vérifiez le format.",
+                toast_theme:"Thème modifié",
+                toast_renewed:"Indicateur de vie renouvelé",
+                toast_deposit:"{amount} Pi déposés dans le coffre",
+                toast_refund:"Solde récupéré avec succès",
+            },
+            zh: {
+                header_subtitle:"Pi Network 安全数字遗产协议",
+                developer_label:"创意与开发者：",
+                balance_section_title:"双账户系统",
+                personal_balance_label:"个人钱包余额", vault_balance_label:"保管库余额",
+                deposit_button:"充值保管库", refund_button:"退还 (0.50 Pi)",
+                life_indicator_title:"数字生命指标", life_indicator_desc:"定期续期以证明活动（免费）",
+                renew_button:"续期生命指标（免费）",
+                tab1_title:"继承人", tab2_title:"验证者", tab3_title:"经济", tab4_title:"关于", tab5_title:"语言", tab6_title:"日志",
+                tab7_title:"捐赠", tab8_title:"联系",
+                language_tab_header:"选择语言", language_note:"选择将自动保存。",
+                days_remaining:"天剩余",
+                export_btn:"导出", import_btn:"导入",
+                pie_chart_title:"份额分布",
+                audit_log_title:"审计日志", audit_empty:"暂无操作记录。", clear_audit:"清除日志",
+                heir_name_label:"姓名：", heir_wallet_label:"钱包：", heir_age_label:"年龄：", heir_percent_label:"份额(%)：",
+                heir_id_label:"身份证：", heir_phone_label:"电话：", heir_email_label:"邮箱：", heir_location_label:"地址：",
+                heir_photo_label:"照片：", add_heir_button:"创建契约 (1 Pi)", browse_button:"浏览",
+                verifier_name_label:"验证者：", verifier_wallet_label:"钱包：", verifier_phone_label:"电话：",
+                add_verifier_button:"任命验证者",
+                donation_header:"支持应用",
+                donation_desc:"您可以从个人钱包或保管库余额中捐款以鼓励开发者。",
+                donation_source_label:"捐款来源",
+                donation_personal_option:"个人钱包",
+                donation_vault_option:"保管库余额",
+                donation_amount_label:"金额 (Pi)",
+                donate_button:"发送捐款",
+                donation_total_label:"收到捐款总额：",
+                contact_header:"联系开发者",
+                contact_desc:"发送您的投诉或建议。",
+                contact_name_label:"您的姓名（可选）",
+                contact_subject_label:"主题",
+                contact_message_label:"消息",
+                send_button:"发送",
+                simulation_title:"费用模拟", sandbox_title:"沙盒模拟",
+                sandbox_desc:"测试智能合约行为：",
+                sim_success_button:"🚀 模拟成功", sim_rejected_button:"❌ 模拟拒绝", sim_unreachable_button:"⚠️ 模拟失联",
+                about_header:"PiMawarirth 协议指南",
+                about_what_title:"什么是 PiMawarirth？", about_what_desc:"它是第一个完全托管在 Pi 浏览器环境中的去中心化智能协议。旨在通过加密、透明的可编程治理机制将数字加密资产转移给合法受益人，而无需任何人类中介，以保护先驱者在死亡或不可抗力情况下的数字资产。",
+                about_dual_title:"双账户系统", about_dual_desc:"该应用通过编程方式将您当前的个人钱包余额与自愿预留的“保管库余额”分开，确保您日常使用 Pi 的同时保护协议内的遗产份额。",
+                about_indicator_title:"生命指标与费用", about_indicator_desc:"智能合约依赖一个递减的 180 天安全计数器。只需单击一个完全免费的按钮即可重置指标并证明先驱者活动。该结构仅产生象征性的运营费用。",
+                footer_status:"已连接 Pi Mainnet (2026)",
+                alert_renew:"活动已确认！指标已重置为 180 天。",
+                confirm_refund:"取消遗产契约？将扣除 0.5 Pi。",
+                alert_refund_success:"操作成功。余额已退回。",
+                insufficient_balance:"余额不足", invalid_input:"无效值或余额不足",
+                confirm_sim_success:"确认模拟：1% 开发费，99% 给继承人。",
+                confirm_sim_rejected:"确认模拟：2.5 Pi 费用，剩余销毁。",
+                confirm_sim_unreachable:"确认模拟：5% 费用，剩余销毁。",
+                alert_heir_added:"继承人已注册。扣除 1 Pi。",
+                alert_verifier_added:"验证者已任命。",
+                prompt_deposit:"输入要转移到保管库的 Pi 数量：",
+                alert_deposit_success:"{amount} Pi 已锁定。",
+                donation_success:"捐款发送成功！感谢您的支持。",
+                contact_success:"您的消息已发送。我们会尽快回复。",
+                modal_ok:"确定", modal_cancel:"取消", modal_confirm:"确认", modal_prompt_placeholder:"输入值...",
+                list_name:"姓名", list_wallet:"钱包", list_age:"年龄", list_share:"份额", list_id:"身份证",
+                list_phone:"电话", list_email:"邮箱", list_location:"地址", delete_btn:"删除",
+                no_file_selected:"未选择文件",
+                toast_exported:"数据导出成功",
+                toast_imported:"成功导入 {count} 位继承人",
+                toast_import_error:"导入失败，请检查格式。",
+                toast_theme:"主题已更改",
+                toast_renewed:"生命指标已续期",
+                toast_deposit:"已存入 {amount} Pi 到保管库",
+                toast_refund:"余额已成功退还",
+            }
+        };
+
+        function t(key, lang = null) { const cl = lang || localStorage.getItem('appLang') || 'ar'; return i18n[cl]?.[key] || i18n['ar'][key] || key; }
+
+        // ==================== نظام الإشعارات (Toast) ====================
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: 'fa-circle-check', warning: 'fa-triangle-exclamation', error: 'fa-circle-xmark', info: 'fa-circle-info' };
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = '0.4s'; setTimeout(() => toast.remove(), 400); }, 3500);
+        }
+
+        // ==================== سجل التدقيق ====================
+        let auditLog = JSON.parse(localStorage.getItem('pi_audit_log') || '[]');
+        function addAuditEntry(action) {
+            const now = new Date();
+            const entry = `[${now.toLocaleString()}] ${action}`;
+            auditLog.unshift(entry);
+            if (auditLog.length > 50) auditLog = auditLog.slice(0, 50);
+            localStorage.setItem('pi_audit_log', JSON.stringify(auditLog));
+            renderAuditLog();
+        }
+        function renderAuditLog() {
+            const container = document.getElementById('auditLog');
+            if (!container) return;
+            container.innerHTML = auditLog.length === 0 ? `<div>${t('audit_empty')}</div>` : auditLog.map(e => `<div>${e}</div>`).join('');
+        }
+        function clearAuditLog() { auditLog = []; localStorage.removeItem('pi_audit_log'); renderAuditLog(); showToast(t('clear_audit'), 'info'); }
+
+        // ==================== الوضع الليلي/النهاري ====================
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            localStorage.setItem('pi_theme', isLight ? 'light' : 'dark');
+            const icon = document.querySelector('.icon-btn i');
+            if (icon) icon.className = isLight ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            showToast(t('toast_theme'), 'info');
+            addAuditEntry(isLight ? 'تم التبديل إلى الوضع الفاتح' : 'Switched to dark mode');
+        }
+        function applyTheme() {
+            const saved = localStorage.getItem('pi_theme');
+            if (saved === 'light') {
+                document.body.classList.add('light-mode');
+                const icon = document.querySelector('.icon-btn i');
+                if (icon) icon.className = 'fa-solid fa-sun';
+            }
+        }
+
+        // ==================== النوافذ المنبثقة ====================
+        const modal = document.getElementById('customModal');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalInput = document.getElementById('modalInput');
+        const modalButtons = document.getElementById('modalButtons');
+        function showModal(message, type = 'alert', callback = null) {
+            modalMessage.textContent = message;
+            modalInput.style.display = 'none';
+            modalButtons.innerHTML = '';
+            if (type === 'alert') {
+                const okBtn = document.createElement('button'); okBtn.className = 'btn-primary-modal'; okBtn.textContent = t('modal_ok');
+                okBtn.onclick = () => { closeModal(); if (callback) callback(); }; modalButtons.appendChild(okBtn);
+            } else if (type === 'confirm') {
+                const cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-secondary-modal'; cancelBtn.textContent = t('modal_cancel');
+                cancelBtn.onclick = () => { closeModal(); if (callback) callback(false); };
+                const confirmBtn = document.createElement('button'); confirmBtn.className = 'btn-primary-modal'; confirmBtn.textContent = t('modal_confirm');
+                confirmBtn.onclick = () => { closeModal(); if (callback) callback(true); };
+                modalButtons.appendChild(cancelBtn); modalButtons.appendChild(confirmBtn);
+            } else if (type === 'prompt') {
+                modalInput.style.display = 'block'; modalInput.value = ''; modalInput.placeholder = t('modal_prompt_placeholder');
+                const cancelBtn = document.createElement('button'); cancelBtn.className = 'btn-secondary-modal'; cancelBtn.textContent = t('modal_cancel');
+                cancelBtn.onclick = () => { closeModal(); if (callback) callback(null); };
+                const confirmBtn = document.createElement('button'); confirmBtn.className = 'btn-primary-modal'; confirmBtn.textContent = t('modal_ok');
+                confirmBtn.onclick = () => { closeModal(); if (callback) callback(modalInput.value); };
+                modalButtons.appendChild(cancelBtn); modalButtons.appendChild(confirmBtn);
+            }
+            modal.classList.add('active');
+        }
+        function closeModal() { modal.classList.remove('active'); }
+        function customAlert(msg, cb) { showModal(msg, 'alert', cb); }
+        function customConfirm(msg, cb) { showModal(msg, 'confirm', cb); }
+        function customPrompt(msg, cb) { showModal(msg, 'prompt', cb); }
+
+        // ==================== تطبيق اللغة ====================
+        function applyLanguage(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang]?.[key]) el.innerHTML = i18n[lang][key];
+            });
+            document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+            document.documentElement.lang = lang;
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active-lang'));
+            const btns = document.querySelectorAll('.lang-btn');
+            btns.forEach(b => { if (b.textContent.includes(lang === 'ar' ? 'العربية' : lang === 'en' ? 'English' : lang === 'fr' ? 'Français' : '中文')) b.classList.add('active-lang'); });
+            localStorage.setItem('appLang', lang);
+            refreshAll();
+            updateCountdownUI();
+            updateFileNameText();
+            renderAuditLog();
+            updateTotalDonationsDisplay();
+        }
+        function changeLanguage(lang) { applyLanguage(lang); addAuditEntry(`تغيير اللغة إلى ${lang}`); }
+
+        // ==================== الأرصدة ====================
+        let balances = { personal: parseFloat(localStorage.getItem('pi_personal_balance')) || 0, vault: parseFloat(localStorage.getItem('pi_vault_balance')) || 0 };
+        function updateBalanceUI() {
+            document.getElementById('primaryBalanceDisplay').textContent = balances.personal.toFixed(2) + ' Pi';
+            document.getElementById('vaultBalanceDisplay').textContent = balances.vault.toFixed(2) + ' Pi';
+            localStorage.setItem('pi_personal_balance', balances.personal);
+            localStorage.setItem('pi_vault_balance', balances.vault);
+        }
+        function flashCard(id) { const c = document.getElementById(id); c.classList.add('balance-updated'); setTimeout(() => c.classList.remove('balance-updated'), 350); }
+
+        // ==================== مؤشر الحياة ====================
+        let targetDate = parseInt(localStorage.getItem('pi_countdown_target')) || (Date.now() + 180 * 86400000);
+        const TOTAL_DAYS = 180;
+        function resetCountdownTarget() { targetDate = Date.now() + TOTAL_DAYS * 86400000; localStorage.setItem('pi_countdown_target', targetDate); }
+        function updateCountdownUI() {
+            const now = Date.now();
+            let remaining = Math.max(0, targetDate - now);
+            const totalMs = TOTAL_DAYS * 86400000;
+            const percent = Math.min(100, (remaining / totalMs) * 100);
+            const days = Math.floor(remaining / 86400000);
+            remaining -= days * 86400000;
+            const hours = Math.floor(remaining / 3600000);
+            const lang = localStorage.getItem('appLang') || 'ar';
+
+            document.getElementById('countdownDays').textContent = days;
+            document.getElementById('daysLabel').textContent = t('days_remaining', lang);
+            const fill = document.getElementById('progressFill');
+            fill.style.width = percent + '%';
+            fill.textContent = Math.round(percent) + '%';
+            if (percent > 50) fill.style.background = 'var(--success)';
+            else if (percent > 20) fill.style.background = 'var(--warning)';
+            else fill.style.background = 'var(--danger)';
+
+            const circle = document.getElementById('fgCircle');
+            const circumference = 351.86;
+            const offset = circumference - (percent / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+            if (percent > 50) circle.style.stroke = 'var(--success)';
+            else if (percent > 20) circle.style.stroke = 'var(--warning)';
+            else circle.style.stroke = 'var(--danger)';
+
+            document.getElementById('progressStart').textContent = '0';
+            document.getElementById('progressEnd').textContent = TOTAL_DAYS;
+        }
+        function startCountdown() { updateCountdownUI(); setInterval(updateCountdownUI, 60000); }
+
+        // ==================== ملف الصورة ====================
+        function updateFileName(input, textId) { const f = input.files[0]?.name || ''; const el = document.getElementById(textId); el.textContent = f || t('no_file_selected'); }
+        function updateFileNameText() { const inp = document.getElementById('heirPhotoInput'); const txt = document.getElementById('heirPhotoText'); if (inp.files.length === 0) txt.textContent = t('no_file_selected'); }
+
+        // ==================== الورثة والضامنين ====================
+        let heirsData = JSON.parse(localStorage.getItem('pi_heirs') || '[]');
+        let verifiersData = JSON.parse(localStorage.getItem('pi_verifiers') || '[]');
+        function addHeir(e) {
+            e.preventDefault();
+            const h = { name: document.getElementById('heirName').value, wallet: document.getElementById('heirWallet').value || '—', age: document.getElementById('heirAge').value, share: parseFloat(document.getElementById('heirPercent').value) || 0, id: document.getElementById('heirId').value, phone: document.getElementById('heirPhone').value, email: document.getElementById('heirEmail').value || '—', location: document.getElementById('heirLocation').value || '—' };
+            heirsData.push(h);
+            localStorage.setItem('pi_heirs', JSON.stringify(heirsData));
+            document.getElementById('heirForm').reset();
+            document.getElementById('heirPhotoText').textContent = t('no_file_selected');
+            customAlert(t('alert_heir_added'));
+            addAuditEntry(`إضافة وريث: ${h.name}`);
+            refreshAll();
+        }
+        function deleteHeir(i) { const name = heirsData[i].name; heirsData.splice(i, 1); localStorage.setItem('pi_heirs', JSON.stringify(heirsData)); addAuditEntry(`حذف وريث: ${name}`); refreshAll(); }
+        function renderHeirs() {
+            const c = document.getElementById('heirsList'); c.innerHTML = '';
+            const lang = localStorage.getItem('appLang') || 'ar';
+            heirsData.forEach((h, i) => {
+                const d = document.createElement('div'); d.className = 'heir-item';
+                d.innerHTML = `<div class="heir-header"><div class="heir-info"><div class="heir-avatar-fallback"><i class="fa-solid fa-user"></i></div><strong>${h.name}</strong></div><button class="btn-delete" onclick="deleteHeir(${i})">${t('delete_btn', lang)}</button></div>
+                <div class="heir-meta-box"><div><strong>${t('list_wallet', lang)}:</strong> <span class="wallet-pubkey">${h.wallet}</span></div><div><strong>${t('list_age', lang)}:</strong> ${h.age} | <strong>${t('list_share', lang)}:</strong> ${h.share}%</div><div><strong>${t('list_id', lang)}:</strong> ${h.id}</div><div><strong>${t('list_phone', lang)}:</strong> ${h.phone}</div><div><strong>${t('list_email', lang)}:</strong> ${h.email}</div><div><strong>${t('list_location', lang)}:</strong> ${h.location}</div></div>`;
+                c.appendChild(d);
+            });
+            renderPieChart();
+        }
+        function renderPieChart() {
+            const container = document.getElementById('pieChartContainer');
+            const svg = document.getElementById('pieChartSvg');
+            const legend = document.getElementById('pieLegend');
+            if (heirsData.length === 0) { container.style.display = 'none'; return; }
+            container.style.display = 'block';
+            const total = heirsData.reduce((s, h) => s + h.share, 0);
+            const colors = ['#e5a93b','#4a2c73','#2ecc71','#3498db','#e74c3c','#f39c12','#9b59b6','#1abc9c'];
+            let svgContent = '';
+            let legendContent = '';
+            let cumulative = 0;
+            heirsData.forEach((h, i) => {
+                const slice = (h.share / (total || 1)) * 360;
+                const startAngle = cumulative;
+                const endAngle = cumulative + slice;
+                cumulative = endAngle;
+                const x1 = 110 + 90 * Math.cos((startAngle - 90) * Math.PI / 180);
+                const y1 = 110 + 90 * Math.sin((startAngle - 90) * Math.PI / 180);
+                const x2 = 110 + 90 * Math.cos((endAngle - 90) * Math.PI / 180);
+                const y2 = 110 + 90 * Math.sin((endAngle - 90) * Math.PI / 180);
+                const largeArc = slice > 180 ? 1 : 0;
+                const color = colors[i % colors.length];
+                svgContent += `<path d="M110,110 L${x1},${y1} A90,90 0 ${largeArc},1 ${x2},${y2} Z" fill="${color}" opacity="0.9"/>`;
+                legendContent += `<span><span class="legend-dot" style="background:${color}"></span> ${h.name} (${h.share}%)</span>`;
+            });
+            svg.innerHTML = svgContent;
+            legend.innerHTML = legendContent;
+        }
+        function exportHeirs() {
+            const data = JSON.stringify(heirsData, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'pimawarirth-heirs.json'; a.click();
+            URL.revokeObjectURL(url);
+            showToast(t('toast_exported'), 'success');
+            addAuditEntry('تصدير بيانات الورثة');
+        }
+        function importHeirs(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data) && data.every(h => h.name && h.share !== undefined)) {
+                        heirsData = data;
+                        localStorage.setItem('pi_heirs', JSON.stringify(heirsData));
+                        showToast(t('toast_imported').replace('{count}', data.length), 'success');
+                        addAuditEntry(`استيراد ${data.length} وريث`);
+                        refreshAll();
+                    } else throw new Error('Invalid format');
+                } catch (err) {
+                    showToast(t('toast_import_error'), 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function addVerifier(e) {
+            e.preventDefault();
+            const v = { name: document.getElementById('verifierName').value, wallet: document.getElementById('verifierWallet').value, phone: document.getElementById('verifierPhone').value };
+            verifiersData.push(v);
+            localStorage.setItem('pi_verifiers', JSON.stringify(verifiersData));
+            document.getElementById('verifierForm').reset();
+            customAlert(t('alert_verifier_added'));
+            addAuditEntry(`إضافة ضامن: ${v.name}`);
+            renderVerifiers();
+        }
+        function deleteVerifier(i) { verifiersData.splice(i, 1); localStorage.setItem('pi_verifiers', JSON.stringify(verifiersData)); renderVerifiers(); }
+        function renderVerifiers() {
+            const c = document.getElementById('verifiersList'); c.innerHTML = '';
+            const lang = localStorage.getItem('appLang') || 'ar';
+            verifiersData.forEach((v, i) => {
+                const d = document.createElement('div'); d.className = 'verifier-item';
+                d.innerHTML = `<div class="verifier-header"><div class="verifier-info"><div class="heir-avatar-fallback"><i class="fa-solid fa-user-shield"></i></div><strong>${v.name}</strong></div><button class="btn-delete" onclick="deleteVerifier(${i})">${t('delete_btn', lang)}</button></div>
+                <div class="verifier-meta-box"><div><strong>${t('list_wallet', lang)}:</strong> <span class="wallet-pubkey">${v.wallet}</span></div><div><strong>${t('list_phone', lang)}:</strong> ${v.phone}</div></div>`;
+                c.appendChild(d);
+            });
+        }
+
+        // ==================== التبرعات ====================
+        let totalDonations = parseFloat(localStorage.getItem('pi_total_donations')) || 0;
+        function updateTotalDonationsDisplay() {
+            const el = document.getElementById('totalDonations');
+            if (el) el.textContent = totalDonations.toFixed(2) + ' Pi';
+        }
+        function handleDonation() {
+            const source = document.getElementById('donationSource').value;
+            const amount = parseFloat(document.getElementById('donationAmount').value);
+            if (isNaN(amount) || amount <= 0) {
+                showToast(t('invalid_input'), 'warning');
+                return;
+            }
+            const balanceKey = source === 'vault' ? 'vault' : 'personal';
+            if (balances[balanceKey] < amount) {
+                showToast(t('insufficient_balance'), 'error');
+                return;
+            }
+            customConfirm(t('donation_success') + ` (${amount.toFixed(2)} Pi)`, (confirmed) => {
+                if (confirmed) {
+                    balances[balanceKey] -= amount;
+                    totalDonations += amount;
+                    localStorage.setItem('pi_total_donations', totalDonations);
+                    updateBalanceUI();
+                    flashCard(balanceKey === 'vault' ? 'vaultBalanceCard' : 'personalBalanceCard');
+                    updateTotalDonationsDisplay();
+                    document.getElementById('donationAmount').value = '';
+                    showToast(t('donation_success'), 'success');
+                    addAuditEntry(`تبرع بقيمة ${amount.toFixed(2)} Pi من ${source === 'vault' ? 'العهدة' : 'المحفظة الشخصية'}`);
+                }
+            });
+        }
+
+        // ==================== المراسلة ====================
+        function sendContactMessage() {
+            const subject = document.getElementById('contactSubject').value.trim();
+            const message = document.getElementById('contactMessage').value.trim();
+            if (!subject || !message) {
+                showToast(t('invalid_input'), 'warning');
+                return;
+            }
+            const name = document.getElementById('contactName').value.trim() || 'مجهول';
+            // محاكاة إرسال
+            document.getElementById('contactSubject').value = '';
+            document.getElementById('contactMessage').value = '';
+            document.getElementById('contactName').value = '';
+            showToast(t('contact_success'), 'success');
+            addAuditEntry(`رسالة من ${name}: "${subject}"`);
+        }
+
+        function refreshAll() { renderHeirs(); renderVerifiers(); renderAuditLog(); updateTotalDonationsDisplay(); }
+
+        // ==================== التنقل والعمليات ====================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            const btn = document.getElementById(`btn-${tabId}`);
+            if (btn) btn.classList.add('active');
+            if (tabId === 'tab6') renderAuditLog();
+            if (tabId === 'tab7') updateTotalDonationsDisplay();
+        }
+        function renewLifeIndicator() { resetCountdownTarget(); updateCountdownUI(); showToast(t('toast_renewed'), 'success'); addAuditEntry('تجديد مؤشر الحياة'); customAlert(t('alert_renew')); }
+        function triggerRefund() {
+            customConfirm(t('confirm_refund'), (ok) => {
+                if (ok && balances.vault >= 0.5) {
+                    balances.vault -= 0.5; balances.personal += balances.vault; balances.vault = 0;
+                    updateBalanceUI(); flashCard('vaultBalanceCard'); flashCard('personalBalanceCard');
+                    showToast(t('toast_refund'), 'success'); addAuditEntry('استرداد الرصيد من العهدة');
+                    customAlert(t('alert_refund_success'));
+                } else if (ok) customAlert(t('insufficient_balance'));
+            });
+        }
+        function simulateStatus(s) {
+            const map = { SUCCESS: 'confirm_sim_success', REJECTED: 'confirm_sim_rejected', UNREACHABLE: 'confirm_sim_unreachable' };
+            customConfirm(t(map[s]), () => { addAuditEntry(`محاكاة: ${s}`); });
+        }
+        function openDepositModal() {
+            customPrompt(t('prompt_deposit'), (val) => {
+                if (val && !isNaN(val) && parseFloat(val) > 0 && balances.personal >= parseFloat(val)) {
+                    const amt = parseFloat(val); balances.personal -= amt; balances.vault += amt;
+                    updateBalanceUI(); flashCard('personalBalanceCard'); flashCard('vaultBalanceCard');
+                    showToast(t('toast_deposit').replace('{amount}', amt.toFixed(2)), 'success');
+                    addAuditEntry(`إيداع ${amt.toFixed(2)} Pi في العهدة`);
+                    customAlert(t('alert_deposit_success').replace('{amount}', amt.toFixed(2)));
+                } else if (val) customAlert(t('invalid_input'));
+            });
+        }
+
+        // ==================== التهيئة ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            const savedLang = localStorage.getItem('appLang') || 'ar';
+            applyLanguage(savedLang);
+            updateBalanceUI();
+            refreshAll();
+            startCountdown();
+            updateTotalDonationsDisplay();
+        });
+    </script>
+</body>
+</html>
